@@ -98,48 +98,55 @@ orden, sin editar. Donde pone `<tu orden>`, la orden la eliges tú.
 
 Todo va en la feature `tasks`.
 
-**1.1 Servicio (1).** En `services.py`, crea `get_last_done_task(user)`, que, a partir de lo que devuelve
-`list_tasks(user)`, del mismo fichero, devuelve la tarea completada más reciente del usuario (la de fecha
-de creación más reciente) o `None` si no tiene ninguna completada. Si hay varias con la misma fecha de
-creación, devuelve la de mayor `id`.
+**1.1 Servicio (1).** En `services.py`, crea la función `get_last_done_task(user)`. A partir de lo que
+devuelve `list_tasks(user)`, del mismo fichero, tiene que devolver, de entre las tareas completadas del
+usuario, la de fecha de creación más reciente. Si hay varias con esa misma fecha, devuelve la de mayor
+`id`. Si el usuario no tiene ninguna tarea completada, devuelve `None`.
 
-**1.2 API (1).** En `api.py`, crea la vista `last_done` para `GET /api/tasks/last-done`, con sesión
-iniciada. Responde con el JSON de la tarea que devuelve el servicio (`to_dict()`). Si no hay ninguna
-completada, responde con el JSON `{"error": "No hay tareas completadas."}` y el código 404.
+**1.2 API (1).** En `api.py`, crea la vista `last_done` para `GET /api/tasks/last-done`, que solo se
+puede usar con la sesión iniciada. Obtiene la tarea con el servicio de 1.1 y responde con el código 200 y
+el JSON de la tarea, el que da su método `to_dict()`. Si el servicio devuelve `None`, responde con el
+código 404 y el JSON `{"error": "No hay tareas completadas."}`.
 
-**1.3 Plantilla y CSS (1).** En `tasks/index.html`, junto a **Nueva tarea**, añade un botón
-`id="last-done"` de tipo `button`, fuera de cualquier formulario, con las clases
-`btn btn-outline-success` y el texto `Última completada`, oculto con la clase `d-none` si no hay tareas
-completadas. En `style.css`, crea la regla `.task-last`, que pone el fondo de la tarea en el color
-`#d1e7dd`.
+**1.3 Plantilla y CSS (1).** En `tasks/index.html`, junto al botón **Nueva tarea**, añade un botón con
+`id="last-done"`, de tipo `button` y fuera de cualquier formulario, con las clases
+`btn btn-outline-success` y el texto `Última completada`. Si al cargar la página el usuario no tiene
+ninguna tarea completada, el botón lleva además la clase `d-none`, que lo oculta. Al final de
+`style.css`, añade la regla `.task-last`, que pone el fondo de la tarea en el color `#d1e7dd`.
 
 **1.4 JavaScript (1).** Todo el código va en `tasks.js`. Si pones JavaScript en `tasks/index.html` (un
 `<script>` con código o un atributo como `onclick` u `onsubmit`), el apartado vale 0.
 
-* (0,5) Al pulsar el botón, pide la tarea a la API, resáltala con la clase `task-last` (quitándosela a
-  la que la tuviera) y pon el foco en su casilla con `focus()`. Si no hay ninguna completada, muestra el
-  mensaje `No hay tareas completadas.` con `alert`.
-* (0,5) Al marcar o desmarcar una tarea, muestra u oculta el botón según haya o no tareas completadas.
+* (0,5) Al pulsar el botón, pide la tarea a `GET /api/tasks/last-done`.
+  * Si la API responde con la tarea, resáltala: añade la clase `task-last` a su elemento de la lista (el
+    mismo que lleva la clase `task-done` cuando está completada) y pon el foco en su casilla con
+    `focus()`. Solo puede haber una tarea resaltada, así que antes quita `task-last` a la que la tuviera.
+  * Si la API responde con el código 404, muestra el mensaje `No hay tareas completadas.` con `alert`.
+* (0,5) Cada vez que se marque o desmarque una tarea, el botón tiene que quedar visible si en la página
+  hay alguna tarea completada y oculto, con la clase `d-none`, si no hay ninguna.
 
 ## Pregunta 2 · Tema 2 (2 puntos)
 
 * **2.1 (0,5)** El código, los tests y la CI van en la rama `ultima-completada`, creada desde `main`.
-* **2.2 (0,5)** Haz al menos cuatro commits atómicos, con mensajes en español que empiecen por un verbo.
+* **2.2 (0,5)** En esa rama, haz al menos cuatro commits atómicos (cada uno con un solo cambio) con el
+  código, los tests y la CI, con mensajes en español que empiecen por un verbo. Los commits que solo
+  añaden evidencias no cuentan para ese mínimo.
 * **2.3 (0,5)** Cuando el código, los tests y la CI estén terminados y commiteados, fusiona la rama en
   `main` dejando un commit de merge y borra la rama.
-* **2.4 (0,5)** Crea en `main` la etiqueta anotada `v1.12.0`.
+* **2.4 (0,5)** Después de la fusión, crea en `main` la etiqueta anotada `v1.12.0`.
 
 ## Pregunta 3 · Tema 3 (2 puntos)
 
-* **3.1 (1)** En `test_routes.py` de `tasks`, añade dos tests de la nueva ruta de la API (0,5 cada uno).
-  * Con sesión iniciada, dos tareas completadas y, después, una pendiente. Comprueba que responde con la
-    segunda de las completadas.
-  * Con sesión iniciada y una sola tarea, pendiente. Comprueba que responde con el código 404 y el JSON
-    de error.
-* **3.2 (0,5)** En `ci.yml`, haz que la CI se ejecute con Python 3.13 y 3.14 y añade al final del job un
-  paso `Versiones` que enseñe las librerías instaladas. Con el código y los tests terminados y todo
-  commiteado, ejecútala con `act` para el evento `push`. Los dos jobs tienen que terminar en
-  `Job succeeded`. Evidencia:
+* **3.1 (1)** En `test_routes.py` de `tasks`, añade dos tests de la ruta `GET /api/tasks/last-done` (0,5
+  cada uno).
+  * Con la sesión iniciada, crea dos tareas completadas y, después, una pendiente. Comprueba que la API
+    responde con el código 200 y con la segunda de las tareas completadas.
+  * Con la sesión iniciada, crea una sola tarea, pendiente. Comprueba que la API responde con el código
+    404 y con el JSON de error de 1.2.
+* **3.2 (0,5)** En `ci.yml`, haz que el job se ejecute dos veces, una con Python 3.13 y otra con Python
+  3.14, y añade al final del job un paso llamado `Versiones` que muestre las librerías de Python
+  instaladas. Con el código y los tests terminados y todo commiteado, ejecuta la CI con `act` para el
+  evento `push`. Los dos jobs tienen que terminar en `Job succeeded`. Evidencia:
 
   ```bash
   act push -W .github/workflows/ci.yml | tee evidencias/3.2.log
@@ -162,32 +169,34 @@ completadas. En `style.css`, crea la regla `.task-last`, que pone el fondo de la
 
 ## Pregunta 4 · Tema 4 (2 puntos)
 
-* **4.1 (0,5)** Arranca Listo con Docker Compose, con la aplicación en el puerto 8097 y MariaDB en el
-  3323, sin tocar `docker-compose.yml`. Evidencia:
+* **4.1 (0,5)** Arranca Listo con Docker Compose, con la aplicación en el puerto 8097 de tu máquina y
+  MariaDB en el 3323, sin tocar `docker-compose.yml`. Evidencia:
 
   ```bash
   docker compose ps | tee evidencias/4.1.log
   ```
 
-* **4.2 (0,5)** Ejecuta los tests de la feature `auth` (carpeta `app/features/auth`) dentro del
-  contenedor `web`, sin `-q`, para que se vea el `rootdir`. Evidencia:
+* **4.2 (0,5)** Con Listo arrancado, ejecuta los tests de la feature `auth` (carpeta `app/features/auth`)
+  dentro del contenedor `web` que está en marcha, sin `-q`, para que se vea el `rootdir`. Evidencia:
 
   ```bash
   <tu orden> | tee evidencias/4.2.log
   ```
 
-* **4.3 (0,5)** Con el usuario demo, crea desde la aplicación la tarea `Completada <tuUVUS>` y genera la
-  evidencia `4.3-a` con la orden de abajo. Borra los contenedores con Compose, vuelve a arrancar y
-  genera `4.3-b` con la misma orden, cambiando `4.3-a` por `4.3-b`. Bórralos junto con sus volúmenes,
-  vuelve a arrancar y genera `4.3-c` igual. **Cambia `<tuUVUS>`.**
+* **4.3 (0,5)** Haz estos tres pasos, con la orden de abajo para cada evidencia. **Cambia `<tuUVUS>`.**
+  1. Entra en la aplicación con el usuario demo, crea la tarea `Completada <tuUVUS>` y genera la
+     evidencia `4.3-a`.
+  2. Borra los contenedores con Compose, sin borrar los volúmenes, vuelve a arrancar y genera `4.3-b`
+     con la misma orden, cambiando `4.3-a` por `4.3-b`.
+  3. Borra los contenedores junto con sus volúmenes, vuelve a arrancar y genera `4.3-c` igual.
 
   ```bash
   docker compose exec db mariadb -uuvlhubdb_user -puvlhubdb_password uvlhubdb -e "SELECT NOW(), @@hostname, COUNT(*) FROM tasks WHERE title = 'Completada <tuUVUS>'" | tee evidencias/4.3-a.log
   ```
 
-* **4.4 (0,5)** Sin Compose, construye la imagen `listo-completada` con la etiqueta `1.12` y pasa con
-  ella todos los tests, sin `-q`, en un contenedor que se borre al acabar. Evidencias, una orden por
-  cada una:
+* **4.4 (0,5)** Sin Compose, construye la imagen `listo-completada` con la etiqueta `1.12` y ejecuta con
+  ella todos los tests del proyecto, sin `-q`, en un contenedor que se borre automáticamente al acabar.
+  Evidencias, una orden por cada una:
 
   ```bash
   docker image ls listo-completada | tee evidencias/4.4-imagen.log
