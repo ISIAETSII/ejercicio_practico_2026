@@ -169,8 +169,9 @@ ninguna tarea completada, el botón lleva además la clase `d-none`, que lo ocul
 
 ## Pregunta 4 · Tema 4 (2 puntos)
 
-* **4.1 (0,5)** Arranca Listo con Docker Compose, con la aplicación en el puerto 8097 de tu máquina y
-  MariaDB en el 3323, sin tocar `docker-compose.yml`. Evidencia:
+* **4.1 (0,5)** Arranca Listo con Docker Compose de forma que la aplicación quede en
+  http://localhost:8097 y MariaDB en el puerto 3323 de tu máquina, sin tocar `docker-compose.yml`.
+  Déjalo arrancado, porque lo necesitas en 4.2 y 4.3. Evidencia:
 
   ```bash
   docker compose ps | tee evidencias/4.1.log
@@ -184,8 +185,8 @@ ninguna tarea completada, el botón lleva además la clase `d-none`, que lo ocul
   ```
 
 * **4.3 (0,5)** Haz estos tres pasos, con la orden de abajo para cada evidencia. **Cambia `<tuUVUS>`.**
-  1. Entra en la aplicación con el usuario demo, crea la tarea `Completada <tuUVUS>` y genera la
-     evidencia `4.3-a`.
+  1. Entra en la aplicación, en http://localhost:8097, con el usuario demo, crea la tarea
+     `Completada <tuUVUS>` y genera la evidencia `4.3-a`.
   2. Borra los contenedores con Compose, sin borrar los volúmenes, vuelve a arrancar y genera `4.3-b`
      con la misma orden, cambiando `4.3-a` por `4.3-b`.
   3. Borra los contenedores junto con sus volúmenes, vuelve a arrancar y genera `4.3-c` igual.
